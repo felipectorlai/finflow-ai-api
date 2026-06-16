@@ -27,4 +27,24 @@ transactionRoutes.delete(
   },
 );
 
+transactionRoutes.patch(
+  '/:id',
+  (req, res) => {
+    return transactionController.update(
+      req,
+      res,
+    );
+  },
+);
+
+transactionRoutes.get(
+  '/user/:userId',
+  (req, res) => {
+    return transactionController.findByUserId(
+      req,
+      res,
+    );
+  },
+);
+
 export { transactionRoutes };

@@ -27,6 +27,36 @@ export class TransactionService {
     });
   }
 
+  async update(
+    id: string,
+    data: {
+      amount?: number;
+      description?: string;
+      categoryId?: string;
+    },
+  ) {
+    return prisma.transaction.update({
+      where: {
+        id,
+      },
+      data,
+    });
+  }
+
+  async findByUserId(userId: string) {
+    return prisma.transaction.findMany({
+      where: {
+        userId,
+      },
+      include: {
+        category: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
   async findAll() {
     return prisma.transaction.findMany({
       include: {

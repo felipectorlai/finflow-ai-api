@@ -35,6 +35,17 @@ export class CategoryService {
     });
   }
 
+  async findByUserId(userId: string) {
+    return prisma.category.findMany({
+      where: {
+        userId,
+      },
+      orderBy: {
+        name: 'asc',
+      },
+    });
+  }
+
   async findAll() {
     return prisma.category.findMany({
       include: {

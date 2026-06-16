@@ -2,7 +2,10 @@ import { Request, Response } from 'express';
 import { TransactionService } from './transaction.service';
 
 export class TransactionController {
-  async create(request: Request, response: Response) {
+  async create(
+    request: Request,
+    response: Response,
+  ) {
     try {
       const {
         amount,
@@ -44,6 +47,53 @@ export class TransactionController {
     await transactionService.delete(id);
 
     return response.status(204).send();
+  }
+
+  async update(
+    request: Request,
+    response: Response,
+  ): Promise<Response> {
+    const id = String(request.params.id);
+
+    const {
+      amount,
+      description,
+      categoryId,
+    } = request.body;
+
+    const transactionService =
+      new TransactionService();
+
+    const transaction =
+      await transactionService.update(
+        id,
+        {
+          amount,
+          description,
+          categoryId,
+        },
+      );
+
+    return response.json(transaction);
+  }
+
+  async findByUserId(
+    request: Request,
+    response: Response,
+  ) {
+    const userId = String(
+      request.params.userId,
+    );
+
+    const transactionService =
+      new TransactionService();
+
+    const transactions =
+      await transactionService.findByUserId(
+        userId,
+      );
+
+    return response.json(transactions);
   }
 
   async findAll(

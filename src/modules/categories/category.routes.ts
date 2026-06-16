@@ -24,4 +24,14 @@ categoryRoutes.delete(
   },
 );
 
+categoryRoutes.get(
+  '/user/:userId',
+  (req, res) => {
+    return categoryController.findByUserId(
+      req,
+      res,
+    );
+  },
+);
+
 export { categoryRoutes };

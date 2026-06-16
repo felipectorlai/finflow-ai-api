@@ -26,15 +26,34 @@ export class CategoryController {
     response: Response,
   ) {
     const id = String(request.params.id);
-    
+
     const categoryService =
-    new CategoryService();
-    
+      new CategoryService();
+
     await categoryService.delete(id);
-    
+
     return response.status(204).send();
   }
-  
+
+  async findByUserId(
+    request: Request,
+    response: Response,
+  ) {
+    const userId = String(
+      request.params.userId,
+    );
+
+    const categoryService =
+      new CategoryService();
+
+    const categories =
+      await categoryService.findByUserId(
+        userId,
+      );
+
+    return response.json(categories);
+  }
+
   async findAll(
     request: Request,
     response: Response,
