@@ -1,4 +1,4 @@
-import { prisma } from '../../database/prisma';
+import { prisma } from "../../database/prisma";
 
 export class TransactionService {
   async create(
@@ -7,6 +7,30 @@ export class TransactionService {
     userId: string,
     categoryId: string,
   ) {
+    if (amount <= 0) {
+      throw new Error("Amount must be greater than zero");
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const category = await prisma.category.findUnique({
+      where: {
+        id: categoryId,
+      },
+    });
+
+    if (!category) {
+      throw new Error("Category not found");
+    }
+
     const transaction = await prisma.transaction.create({
       data: {
         amount,
@@ -35,11 +59,33 @@ export class TransactionService {
       categoryId?: string;
     },
   ) {
+    const transaction = await prisma.transaction.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!transaction) {
+      throw new Error("Transaction not found");
+    }
+
     return prisma.transaction.update({
       where: {
         id,
       },
       data,
+    });
+  }
+
+  async findAll() {
+    return prisma.transaction.findMany({
+      include: {
+        user: true,
+        category: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
   }
 
@@ -52,19 +98,7 @@ export class TransactionService {
         category: true,
       },
       orderBy: {
-        createdAt: 'desc',
-      },
-    });
-  }
-
-  async findAll() {
-    return prisma.transaction.findMany({
-      include: {
-        user: true,
-        category: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
     });
   }

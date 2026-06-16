@@ -1,7 +1,15 @@
-import { prisma } from '../../database/prisma';
+import { prisma } from "../../database/prisma";
 
 export class UserService {
   async create(name: string, email: string) {
+    if (!name?.trim()) {
+      throw new Error("Name is required");
+    }
+
+    if (!email?.trim()) {
+      throw new Error("Email is required");
+    }
+
     const userAlreadyExists = await prisma.user.findUnique({
       where: {
         email,
@@ -9,7 +17,7 @@ export class UserService {
     });
 
     if (userAlreadyExists) {
-      throw new Error('User already exists');
+      throw new Error("Email already exists");
     }
 
     const user = await prisma.user.create({
@@ -25,7 +33,7 @@ export class UserService {
   async findAll() {
     return prisma.user.findMany({
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
     });
   }

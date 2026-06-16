@@ -1,28 +1,38 @@
-import { prisma } from '../../database/prisma';
+import { prisma } from "../../database/prisma";
 
 export class CategoryService {
   async create(name: string, userId: string) {
-    const categoryExists =
-      await prisma.category.findFirst({
-        where: {
-          name,
-          userId,
-        },
-      });
-
-    if (categoryExists) {
-      throw new Error(
-        'Category already exists',
-      );
+    if (!name?.trim()) {
+      throw new Error("Category name is required");
     }
 
-    const category =
-      await prisma.category.create({
-        data: {
-          name,
-          userId,
-        },
-      });
+    const userExists = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!userExists) {
+      throw new Error("User not found");
+    }
+
+    const categoryExists = await prisma.category.findFirst({
+      where: {
+        name,
+        userId,
+      },
+    });
+
+    if (categoryExists) {
+      throw new Error("Category already exists");
+    }
+
+    const category = await prisma.category.create({
+      data: {
+        name,
+        userId,
+      },
+    });
 
     return category;
   }
@@ -35,24 +45,24 @@ export class CategoryService {
     });
   }
 
-  async findByUserId(userId: string) {
-    return prisma.category.findMany({
-      where: {
-        userId,
-      },
-      orderBy: {
-        name: 'asc',
-      },
-    });
-  }
-
   async findAll() {
     return prisma.category.findMany({
       include: {
         user: true,
       },
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
+      },
+    });
+  }
+
+  async findByUserId(userId: string) {
+    return prisma.category.findMany({
+      where: {
+        userId,
+      },
+      orderBy: {
+        name: "asc",
       },
     });
   }
