@@ -1,0 +1,23 @@
+import { Request, Response } from "express";
+import { AuthService } from "./auth.service";
+
+export class AuthController {
+    async login(request: Request, response: Response) {
+        try {
+            const { email, password } = request.body;
+
+            const authService = new AuthService();
+
+            const data = await authService.login(
+                email,
+                password,
+            );
+
+            return response.json(data);
+        } catch (error) {
+            return response.status(400).json({
+                message: (error as Error).message,
+            });
+        }
+    }
+}

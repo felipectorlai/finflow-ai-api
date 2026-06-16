@@ -4,11 +4,11 @@ import { UserService } from './user.service';
 export class UserController {
   async create(request: Request, response: Response) {
     try {
-      const { name, email } = request.body;
+      const { name, email, password } = request.body;
 
       const userService = new UserService();
 
-      const user = await userService.create(name, email);
+      const user = await userService.create(name, email, password);
 
       return response.status(201).json(user);
     } catch (error) {
