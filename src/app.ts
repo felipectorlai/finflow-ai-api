@@ -1,18 +1,34 @@
-import express from 'express';
-
+import express from "express";
+import { authMiddleware } from "./middlewares/auth.middleware";
 import { authRoutes } from "./modules/auth/auth.routes";
-import { categoryRoutes } from './modules/categories/category.routes';
-import { dashboardRoutes } from './modules/dashboard/dashboard.routes';
-import { transactionRoutes } from './modules/transactions/transaction.routes';
-import { userRoutes } from './modules/users/user.routes';
+import { userRoutes } from "./modules/users/user.routes";
+import { categoryRoutes } from "./modules/categories/category.routes";
+import { transactionRoutes } from "./modules/transactions/transaction.routes";
+import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
 
 const app = express();
+
 app.use(express.json());
 
-app.use('/auth', authRoutes);
-app.use('/categories', categoryRoutes);
-app.use('/dashboard', dashboardRoutes);
-app.use('/transactions', transactionRoutes);
-app.use('/users', userRoutes);
+app.use("/auth", authRoutes);
+app.use("/users", userRoutes);
+
+app.use(
+    "/categories",
+    authMiddleware,
+    categoryRoutes,
+);
+
+app.use(
+    "/transactions",
+    authMiddleware,
+    transactionRoutes,
+);
+
+app.use(
+    "/dashboard",
+    authMiddleware,
+    dashboardRoutes,
+);
 
 export { app };

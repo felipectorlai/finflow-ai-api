@@ -6,18 +6,16 @@ export class DashboardController {
         request: Request,
         response: Response,
     ) {
-        const userId = String(
-            request.params.userId,
-        );
+        const userId = request.userId;
 
         const dashboardService =
             new DashboardService();
 
         const data =
             await dashboardService.getSummary(
-            userId,
+                userId,
             );
 
-    return response.json(data);
-  }
+        return response.json(data);
+    }
 }

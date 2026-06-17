@@ -4,10 +4,9 @@ import { CategoryService } from './category.service';
 export class CategoryController {
   async create(request: Request, response: Response) {
     try {
-      const { name, userId } = request.body;
-
+      const { name } = request.body;
+      const userId = request.userId;
       const categoryService = new CategoryService();
-
       const category = await categoryService.create(
         name,
         userId,

@@ -10,10 +10,10 @@ export class TransactionController {
       const {
         amount,
         description,
-        userId,
         categoryId,
       } = request.body;
 
+      const userId = request.userId;
       const transactionService =
         new TransactionService();
 
