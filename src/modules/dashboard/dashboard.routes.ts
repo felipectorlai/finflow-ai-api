@@ -1,16 +1,12 @@
-import { Router } from 'express';
-import { DashboardController } from './dashboard.controller';
+import { Router } from "express";
+import { DashboardController } from "./dashboard.controller";
 
 const dashboardRoutes = Router();
 
-const dashboardController =
-  new DashboardController();
+const dashboardController = new DashboardController();
 
-dashboardRoutes.get('/:userId', (req, res) => {
-  return dashboardController.summary(
-    req,
-    res,
-  );
+dashboardRoutes.get("/", (req, res) => {
+  return dashboardController.summary(req, res);
 });
 
 export { dashboardRoutes };

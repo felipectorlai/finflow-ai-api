@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
-import { CategoryService } from './category.service';
+import { Request, Response } from "express";
+import { CategoryService } from "./category.service";
 
 export class CategoryController {
   async create(request: Request, response: Response) {
@@ -7,10 +7,7 @@ export class CategoryController {
       const { name } = request.body;
       const userId = request.userId;
       const categoryService = new CategoryService();
-      const category = await categoryService.create(
-        name,
-        userId,
-      );
+      const category = await categoryService.create(name, userId);
 
       return response.status(201).json(category);
     } catch (error) {
@@ -20,47 +17,19 @@ export class CategoryController {
     }
   }
 
-  async delete(
-    request: Request,
-    response: Response,
-  ) {
+  async delete(request: Request, response: Response) {
     const id = String(request.params.id);
+    const categoryService = new CategoryService();
 
-    const categoryService =
-      new CategoryService();
-
-    await categoryService.delete(id);
+    await categoryService.delete(id, request.userId);
 
     return response.status(204).send();
   }
 
-  async findByUserId(
-    request: Request,
-    response: Response,
-  ) {
-    const userId = String(
-      request.params.userId,
-    );
-
-    const categoryService =
-      new CategoryService();
-
-    const categories =
-      await categoryService.findByUserId(
-        userId,
-      );
-
-    return response.json(categories);
-  }
-
-  async findAll(
-    request: Request,
-    response: Response,
-  ) {
+  async findAll(request: Request, response: Response) {
     const categoryService = new CategoryService();
 
-    const categories =
-      await categoryService.findAll();
+    const categories = await categoryService.findAll(request.userId);
 
     return response.json(categories);
   }

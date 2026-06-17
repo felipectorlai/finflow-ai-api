@@ -1,21 +1,24 @@
-import { Request, Response } from 'express';
-import { DashboardService } from './dashboard.service';
+import { Request, Response } from "express";
+import { DashboardService } from "./dashboard.service";
+
+type Period = "week" | "month" | "year";
 
 export class DashboardController {
-    async summary(
-        request: Request,
-        response: Response,
-    ) {
-        const userId = request.userId;
+  async summary(request: Request, response: Response) {
+    const userId = request.userId;
 
-        const dashboardService =
-            new DashboardService();
+    const period = String(request.query.period || "month") as Period;
 
-        const data =
-            await dashboardService.getSummary(
-                userId,
-            );
-
-        return response.json(data);
+    if (period !== "week" && period !== "month" && period !== "year") {
+      return response.status(400).json({
+        message: "Invalid period. Use week, month or year",
+      });
     }
+
+    const dashboardService = new DashboardService();
+
+    const data = await dashboardService.getSummary(userId, period);
+
+    return response.json(data);
+  }
 }
