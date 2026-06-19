@@ -51,11 +51,12 @@ export class TransactionService {
       where: {
         id: categoryId,
         userId,
+        type,
       },
     });
 
     if (!category) {
-      throw new Error("Category not found");
+      throw new Error("Category not found for this transaction type");
     }
 
     return prisma.transaction.create({
@@ -117,17 +118,19 @@ export class TransactionService {
       this.validateTransactionType(data.type);
     }
 
-    if (data.categoryId) {
-      const category = await prisma.category.findFirst({
-        where: {
-          id: data.categoryId,
-          userId,
-        },
-      });
+    const transactionType = data.type ?? transaction.type;
+    const categoryId = data.categoryId ?? transaction.categoryId;
 
-      if (!category) {
-        throw new Error("Category not found");
-      }
+    const category = await prisma.category.findFirst({
+      where: {
+        id: categoryId,
+        userId,
+        type: transactionType,
+      },
+    });
+
+    if (!category) {
+      throw new Error("Category not found for this transaction type");
     }
 
     return prisma.transaction.update({
