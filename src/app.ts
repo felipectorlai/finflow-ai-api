@@ -1,6 +1,7 @@
 import express from "express";
 import { authMiddleware } from "./middlewares/auth.middleware";
 import { authRoutes } from "./modules/auth/auth.routes";
+import { budgetRoutes } from "./modules/budgets/budget.routes";
 import { userRoutes } from "./modules/users/user.routes";
 import { categoryRoutes } from "./modules/categories/category.routes";
 import { transactionRoutes } from "./modules/transactions/transaction.routes";
@@ -11,6 +12,7 @@ const app = express();
 app.use(express.json());
 
 app.use("/auth", authRoutes);
+app.use("/budgets", authMiddleware, budgetRoutes);
 app.use("/users", userRoutes);
 
 app.use(

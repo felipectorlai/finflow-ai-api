@@ -15,6 +15,7 @@ model User {
   createdAt    DateTime      @default(now())
   categories   Category[]
   transactions Transaction[]
+  budgets Budget[]
 }
 
 model Category {
@@ -24,6 +25,7 @@ model Category {
   createdAt    DateTime      @default(now())
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
+  budgets Budget[]
   @@unique([userId, name])
 }
 
@@ -36,4 +38,19 @@ model Transaction {
   createdAt   DateTime @default(now())
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Budget {
+  id         String   @id @default(uuid())
+  amount     Decimal  @db.Decimal(10, 2)
+
+  userId     String
+  categoryId String
+
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
 }
