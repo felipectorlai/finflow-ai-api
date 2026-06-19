@@ -1,13 +1,20 @@
+import { CategoryType } from "@prisma/client";
 import { Request, Response } from "express";
 import { CategoryService } from "./category.service";
 
 export class CategoryController {
   async create(request: Request, response: Response) {
     try {
-      const { name } = request.body;
+      const { name, type } = request.body;
       const userId = request.userId;
+
       const categoryService = new CategoryService();
-      const category = await categoryService.create(name, userId);
+
+      const category = await categoryService.create(
+        name,
+        userId,
+        type || CategoryType.EXPENSE,
+      );
 
       return response.status(201).json(category);
     } catch (error) {
@@ -18,18 +25,27 @@ export class CategoryController {
   }
 
   async delete(request: Request, response: Response) {
-    const id = String(request.params.id);
-    const categoryService = new CategoryService();
+    try {
+      const id = String(request.params.id);
 
-    await categoryService.delete(id, request.userId);
+      const categoryService = new CategoryService();
 
-    return response.status(204).send();
+      await categoryService.delete(id, request.userId);
+
+      return response.status(204).send();
+    } catch (error) {
+      return response.status(400).json({
+        message: (error as Error).message,
+      });
+    }
   }
 
   async findAll(request: Request, response: Response) {
     const categoryService = new CategoryService();
 
-    const categories = await categoryService.findAll(request.userId);
+    const categories = await categoryService.findAll(
+      request.userId,
+    );
 
     return response.json(categories);
   }

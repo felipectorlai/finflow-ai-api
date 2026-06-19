@@ -1,3 +1,4 @@
+import { TransactionType } from "@prisma/client";
 import { prisma } from "../../database/prisma";
 
 type Period = "week" | "month" | "year";
@@ -24,15 +25,27 @@ export class TransactionService {
     return new Date(now.getFullYear(), 0, 1);
   }
 
+  private validateTransactionType(type: TransactionType) {
+    if (
+      type !== TransactionType.INCOME &&
+      type !== TransactionType.EXPENSE
+    ) {
+      throw new Error("Invalid transaction type");
+    }
+  }
+
   async create(
     amount: number,
     description: string | undefined,
+    type: TransactionType,
     userId: string,
     categoryId: string,
   ) {
     if (amount <= 0) {
       throw new Error("Amount must be greater than zero");
     }
+
+    this.validateTransactionType(type);
 
     const category = await prisma.category.findFirst({
       where: {
@@ -49,6 +62,7 @@ export class TransactionService {
       data: {
         amount,
         description,
+        type,
         userId,
         categoryId,
       },
@@ -80,6 +94,7 @@ export class TransactionService {
     data: {
       amount?: number;
       description?: string;
+      type?: TransactionType;
       categoryId?: string;
     },
   ) {
@@ -96,6 +111,10 @@ export class TransactionService {
 
     if (data.amount !== undefined && data.amount <= 0) {
       throw new Error("Amount must be greater than zero");
+    }
+
+    if (data.type) {
+      this.validateTransactionType(data.type);
     }
 
     if (data.categoryId) {
@@ -119,10 +138,17 @@ export class TransactionService {
     });
   }
 
-  async findAll(userId: string, period?: Period) {
+  async findAll(
+    userId: string,
+    period?: Period,
+    type?: TransactionType,
+  ) {
     return prisma.transaction.findMany({
       where: {
         userId,
+        ...(type && {
+          type,
+        }),
         ...(period && {
           createdAt: {
             gte: this.getStartDate(period),

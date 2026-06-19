@@ -1,3 +1,4 @@
+import { TransactionType } from "@prisma/client";
 import { prisma } from "../../database/prisma";
 
 type Period = "week" | "month" | "year";
@@ -65,10 +66,25 @@ export class DashboardService {
       },
     });
 
-    const totalSpent = transactions.reduce(
+    const incomeTransactions = transactions.filter(
+      (transaction) => transaction.type === TransactionType.INCOME,
+    );
+
+    const expenseTransactions = transactions.filter(
+      (transaction) => transaction.type === TransactionType.EXPENSE,
+    );
+
+    const totalIncome = incomeTransactions.reduce(
       (total, transaction) => total + Number(transaction.amount),
       0,
     );
+
+    const totalExpense = expenseTransactions.reduce(
+      (total, transaction) => total + Number(transaction.amount),
+      0,
+    );
+
+    const balance = totalIncome - totalExpense;
 
     const budgetMap = new Map(
       budgets.map((budget) => [
@@ -86,7 +102,7 @@ export class DashboardService {
       }
     >();
 
-    transactions.forEach((transaction) => {
+    expenseTransactions.forEach((transaction) => {
       const categoryId = transaction.categoryId;
       const categoryName = transaction.category.name;
       const amount = Number(transaction.amount);
@@ -129,7 +145,9 @@ export class DashboardService {
     return {
       period,
       startDate,
-      totalSpent,
+      totalIncome,
+      totalExpense,
+      balance,
       totalTransactions: transactions.length,
       categories,
     };

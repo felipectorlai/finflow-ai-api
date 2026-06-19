@@ -1,10 +1,26 @@
+import { CategoryType } from "@prisma/client";
 import { prisma } from "../../database/prisma";
 
 export class CategoryService {
-  async create(name: string, userId: string) {
+  private validateCategoryType(type: CategoryType) {
+    if (
+      type !== CategoryType.INCOME &&
+      type !== CategoryType.EXPENSE
+    ) {
+      throw new Error("Invalid category type");
+    }
+  }
+
+  async create(
+    name: string,
+    userId: string,
+    type: CategoryType = CategoryType.EXPENSE,
+  ) {
     if (!name?.trim()) {
       throw new Error("Category name is required");
     }
+
+    this.validateCategoryType(type);
 
     const userExists = await prisma.user.findUnique({
       where: {
@@ -30,6 +46,7 @@ export class CategoryService {
     return prisma.category.create({
       data: {
         name,
+        type,
         userId,
       },
     });

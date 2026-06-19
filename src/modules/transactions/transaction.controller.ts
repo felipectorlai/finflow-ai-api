@@ -1,3 +1,4 @@
+import { TransactionType } from "@prisma/client";
 import { Request, Response } from "express";
 import { TransactionService } from "./transaction.service";
 
@@ -6,7 +7,12 @@ type Period = "week" | "month" | "year";
 export class TransactionController {
   async create(request: Request, response: Response) {
     try {
-      const { amount, description, categoryId } = request.body;
+      const {
+        amount,
+        description,
+        type,
+        categoryId,
+      } = request.body;
 
       const userId = request.userId;
       const transactionService = new TransactionService();
@@ -14,6 +20,7 @@ export class TransactionController {
       const transaction = await transactionService.create(
         amount,
         description,
+        type || TransactionType.EXPENSE,
         userId,
         categoryId,
       );
@@ -51,7 +58,12 @@ export class TransactionController {
       const id = String(request.params.id);
       const userId = request.userId;
 
-      const { amount, description, categoryId } = request.body;
+      const {
+        amount,
+        description,
+        type,
+        categoryId,
+      } = request.body;
 
       const transactionService = new TransactionService();
 
@@ -61,6 +73,7 @@ export class TransactionController {
         {
           amount,
           description,
+          type,
           categoryId,
         },
       );
@@ -78,6 +91,10 @@ export class TransactionController {
       ? String(request.query.period)
       : undefined;
 
+    const type = request.query.type
+      ? String(request.query.type)
+      : undefined;
+
     if (
       period &&
       period !== "week" &&
@@ -89,11 +106,22 @@ export class TransactionController {
       });
     }
 
+    if (
+      type &&
+      type !== TransactionType.INCOME &&
+      type !== TransactionType.EXPENSE
+    ) {
+      return response.status(400).json({
+        message: "Invalid transaction type. Use INCOME or EXPENSE",
+      });
+    }
+
     const transactionService = new TransactionService();
 
     const transactions = await transactionService.findAll(
       request.userId,
       period as Period | undefined,
+      type as TransactionType | undefined,
     );
 
     return response.json(transactions);
