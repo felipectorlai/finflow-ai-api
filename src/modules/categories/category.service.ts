@@ -27,17 +27,26 @@ export class CategoryService {
       throw new Error("Category already exists");
     }
 
-    const category = await prisma.category.create({
+    return prisma.category.create({
       data: {
         name,
         userId,
       },
     });
-
-    return category;
   }
 
-  async delete(id: string) {
+  async delete(id: string, userId: string) {
+    const category = await prisma.category.findFirst({
+      where: {
+        id,
+        userId,
+      },
+    });
+
+    if (!category) {
+      throw new Error("Category not found");
+    }
+
     await prisma.category.delete({
       where: {
         id,
@@ -45,18 +54,7 @@ export class CategoryService {
     });
   }
 
-  async findAll() {
-    return prisma.category.findMany({
-      include: {
-        user: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-  }
-
-  async findByUserId(userId: string) {
+  async findAll(userId: string) {
     return prisma.category.findMany({
       where: {
         userId,

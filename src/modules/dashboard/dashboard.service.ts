@@ -83,9 +83,6 @@ export class DashboardService {
         categoryId: string;
         name: string;
         total: number;
-        budget: number | null;
-        remaining: number | null;
-        percentageUsed: number | null;
       }
     >();
 
@@ -99,45 +96,26 @@ export class DashboardService {
       if (current) {
         current.total += amount;
       } else {
-        const budget = budgetMap.get(categoryId) ?? null;
-
         categoriesMap.set(categoryId, {
           categoryId,
           name: categoryName,
           total: amount,
-          budget,
-          remaining: budget !== null ? budget - amount : null,
-          percentageUsed:
-            budget !== null ? Number(((amount / budget) * 100).toFixed(2)) : null,
         });
       }
     });
 
-    const categories = Array.from(
-      categoriesMap.values(),
-    ).map((category) => {
-      const budget =
-        budgetMap.get(category.categoryId) ?? null;
+    const categories = Array.from(categoriesMap.values()).map((category) => {
+      const budget = budgetMap.get(category.categoryId) ?? null;
 
       const remaining =
-        budget !== null
-          ? budget - category.total
-          : null;
+        budget !== null ? budget - category.total : null;
 
       const percentageUsed =
         budget !== null
-          ? Number(
-            (
-              (category.total / budget) *
-              100
-            ).toFixed(2),
-          )
+          ? Number(((category.total / budget) * 100).toFixed(2))
           : null;
 
-      const status = this.getBudgetStatus(
-        budget,
-        percentageUsed,
-      );
+      const status = this.getBudgetStatus(budget, percentageUsed);
 
       return {
         ...category,
