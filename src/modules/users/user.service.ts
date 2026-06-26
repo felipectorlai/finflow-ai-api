@@ -1,3 +1,4 @@
+import { CategoryType } from "@prisma/client";
 import { hash } from "bcrypt";
 import { prisma } from "../../database/prisma";
 
@@ -16,7 +17,46 @@ export class UserService {
     };
   }
 
-  async create(name: string, email: string, password: string) {
+  private getDefaultCategories(userId: string) {
+    return [
+      {
+        name: "Salary",
+        type: CategoryType.INCOME,
+        userId,
+      },
+      {
+        name: "Bills",
+        type: CategoryType.EXPENSE,
+        userId,
+      },
+      {
+        name: "Leisure",
+        type: CategoryType.EXPENSE,
+        userId,
+      },
+      {
+        name: "Investments",
+        type: CategoryType.EXPENSE,
+        userId,
+      },
+      {
+        name: "Transport",
+        type: CategoryType.EXPENSE,
+        userId,
+      },
+      {
+        name: "Market",
+        type: CategoryType.EXPENSE,
+        userId,
+      },
+    ];
+  }
+
+  async create(
+    name: string,
+    email: string,
+    password: string,
+  ) {
     if (!name?.trim()) {
       throw new Error("Name is required");
     }
@@ -29,11 +69,12 @@ export class UserService {
       throw new Error("Password is required");
     }
 
-    const userAlreadyExists = await prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
+    const userAlreadyExists =
+      await prisma.user.findUnique({
+        where: {
+          email,
+        },
+      });
 
     if (userAlreadyExists) {
       throw new Error("Email already exists");
@@ -49,6 +90,10 @@ export class UserService {
       },
     });
 
+    await prisma.category.createMany({
+      data: this.getDefaultCategories(user.id),
+    });
+
     return this.toResponse(user);
   }
 
@@ -59,6 +104,8 @@ export class UserService {
       },
     });
 
-    return users.map(this.toResponse);
+    return users.map((user) =>
+      this.toResponse(user),
+    );
   }
 }

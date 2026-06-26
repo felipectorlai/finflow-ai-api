@@ -45,6 +45,28 @@ export class DashboardService {
     return "healthy";
   }
 
+  private getBudgetMessage(
+    status: BudgetStatus,
+    percentageUsed: number | null,
+    remaining: number | null,
+  ) {
+    if (status === "no_budget") {
+      return "No budget defined for this category.";
+    }
+
+    if (status === "exceeded") {
+      return `Budget exceeded by R$ ${Math.abs(
+        remaining ?? 0,
+      ).toFixed(2)}.`;
+    }
+
+    if (status === "warning") {
+      return `You have used ${percentageUsed}% of your budget.`;
+    }
+
+    return "You are within budget.";
+  }
+
   async getSummary(userId: string, period: Period) {
     const startDate = this.getStartDate(period);
 
@@ -133,12 +155,19 @@ export class DashboardService {
 
       const status = this.getBudgetStatus(budget, percentageUsed);
 
+      const message = this.getBudgetMessage(
+        status,
+        percentageUsed,
+        remaining,
+      );
+
       return {
         ...category,
         budget,
         remaining,
         percentageUsed,
         status,
+        message,
       };
     });
 
