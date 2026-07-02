@@ -5,6 +5,7 @@ import { budgetRoutes } from "./modules/budgets/budget.routes";
 import { userRoutes } from "./modules/users/user.routes";
 import { categoryRoutes } from "./modules/categories/category.routes";
 import { transactionRoutes } from "./modules/transactions/transaction.routes";
+import { parserRoutes } from "./modules/parser/parser.routes";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
 
 const app = express();
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use("/auth", authRoutes);
 app.use("/budgets", authMiddleware, budgetRoutes);
 app.use("/users", userRoutes);
+
 
 app.use(
     "/categories",
@@ -25,6 +27,12 @@ app.use(
     "/transactions",
     authMiddleware,
     transactionRoutes,
+);
+
+app.use(
+    "/parser",
+    authMiddleware,
+    parserRoutes,
 );
 
 app.use(

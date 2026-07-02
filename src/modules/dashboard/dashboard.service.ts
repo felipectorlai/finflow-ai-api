@@ -69,6 +69,8 @@ export class DashboardService {
 
   async getSummary(userId: string, period: Period) {
     const startDate = this.getStartDate(period);
+    const previousStartDate =
+      this.getPreviousStartDate(period);
 
     const transactions = await prisma.transaction.findMany({
       where: {
@@ -81,6 +83,17 @@ export class DashboardService {
         category: true,
       },
     });
+
+    const previousTransactions =
+      await prisma.transaction.findMany({
+        where: {
+          userId,
+          createdAt: {
+            gte: previousStartDate,
+            lt: startDate,
+          },
+        },
+      });
 
     const budgets = await prisma.budget.findMany({
       where: {
@@ -107,6 +120,31 @@ export class DashboardService {
     );
 
     const balance = totalIncome - totalExpense;
+
+    const previousExpense =
+      previousTransactions
+        .filter(
+          (transaction) =>
+            transaction.type === TransactionType.EXPENSE,
+        )
+        .reduce(
+          (total, transaction) =>
+            total + Number(transaction.amount),
+          0,
+        );
+
+    const expenseDifference =
+      totalExpense - previousExpense;
+
+    const expensePercentage =
+      previousExpense > 0
+        ? Number(
+          (
+            (expenseDifference / previousExpense) *
+            100
+          ).toFixed(2),
+        )
+        : null;
 
     const budgetMap = new Map(
       budgets.map((budget) => [
@@ -177,8 +215,43 @@ export class DashboardService {
       totalIncome,
       totalExpense,
       balance,
+
+      expenseTrend: {
+        current: totalExpense,
+        previous: previousExpense,
+        difference: expenseDifference,
+        percentage: expensePercentage,
+      },
+
       totalTransactions: transactions.length,
       categories,
     };
+  }
+
+  private getPreviousStartDate(period: Period) {
+    const now = new Date();
+
+    if (period === "week") {
+      const startDate = this.getStartDate("week");
+
+      const previous = new Date(startDate);
+      previous.setDate(previous.getDate() - 7);
+
+      return previous;
+    }
+
+    if (period === "month") {
+      return new Date(
+        now.getFullYear(),
+        now.getMonth() - 1,
+        1,
+      );
+    }
+
+    return new Date(
+      now.getFullYear() - 1,
+      0,
+      1,
+    );
   }
 }

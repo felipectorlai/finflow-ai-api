@@ -17,4 +17,14 @@ categoryRoutes.delete("/:id", (req, res) => {
   return categoryController.delete(req, res);
 });
 
+categoryRoutes.patch(
+  "/:id",
+  (req, res) => {
+    return categoryController.update(
+      req,
+      res,
+    );
+  },
+);
+
 export { categoryRoutes };

@@ -40,6 +40,35 @@ export class CategoryController {
     }
   }
 
+  async update(
+    request: Request,
+    response: Response,
+  ) {
+    try {
+      const id = String(
+        request.params.id,
+      );
+
+      const { name } = request.body;
+
+      const categoryService =
+        new CategoryService();
+
+      const category =
+        await categoryService.update(
+          id,
+          request.userId,
+          name,
+        );
+
+      return response.json(category);
+    } catch (error) {
+      return response.status(400).json({
+        message: (error as Error).message,
+      });
+    }
+  }
+
   async findAll(request: Request, response: Response) {
     const categoryService = new CategoryService();
 

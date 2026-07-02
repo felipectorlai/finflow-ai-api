@@ -71,6 +71,53 @@ export class CategoryService {
     });
   }
 
+  async update(
+    id: string,
+    userId: string,
+    name: string,
+  ) {
+    if (!name?.trim()) {
+      throw new Error("Category name is required");
+    }
+
+    const category = await prisma.category.findFirst({
+      where: {
+        id,
+        userId,
+      },
+    });
+
+    if (!category) {
+      throw new Error("Category not found");
+    }
+
+    const categoryExists =
+      await prisma.category.findFirst({
+        where: {
+          name,
+          userId,
+          NOT: {
+            id,
+          },
+        },
+      });
+
+    if (categoryExists) {
+      throw new Error(
+        "Category already exists",
+      );
+    }
+
+    return prisma.category.update({
+      where: {
+        id,
+      },
+      data: {
+        name,
+      },
+    });
+  }
+
   async findAll(userId: string) {
     return prisma.category.findMany({
       where: {
