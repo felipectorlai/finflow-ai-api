@@ -1,15 +1,42 @@
-import { Router } from 'express';
-import { UserController } from './user.controller';
+import { Router } from "express";
+import { UserController } from "./user.controller";
 
 const userRoutes = Router();
 
 const userController = new UserController();
 
-userRoutes.post('/', (req, res) => {
+/**
+ * @swagger
+ * /users:
+ *   post:
+ *     summary: Create a new user
+ *     tags:
+ *       - Users
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateUserRequest'
+ *     responses:
+ *       201:
+ *         description: User created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+userRoutes.post("/", (req, res) => {
   return userController.create(req, res);
 });
 
-userRoutes.get('/', (req, res) => {
+userRoutes.get("/", (req, res) => {
   return userController.findAll(req, res);
 });
 

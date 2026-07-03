@@ -7,10 +7,12 @@ import { categoryRoutes } from "./modules/categories/category.routes";
 import { transactionRoutes } from "./modules/transactions/transaction.routes";
 import { parserRoutes } from "./modules/parser/parser.routes";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { swaggerUi, swaggerSpec, } from "./docs/swagger";
 
 const app = express();
 
 app.use(express.json());
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/auth", authRoutes);
 app.use("/budgets", authMiddleware, budgetRoutes);
