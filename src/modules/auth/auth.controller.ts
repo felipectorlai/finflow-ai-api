@@ -20,4 +20,22 @@ export class AuthController {
             });
         }
     }
+
+    async refresh(request: Request, response: Response) {
+        try {
+            const { refreshToken } = request.body;
+
+            const authService = new AuthService();
+
+            const data = await authService.refresh(
+                refreshToken,
+            );
+
+            return response.json(data);
+        } catch (error) {
+            return response.status(400).json({
+                message: (error as Error).message,
+            });
+        }
+    }
 }

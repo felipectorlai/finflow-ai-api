@@ -19,11 +19,37 @@ export const schemas = {
     LoginResponse: {
         type: "object",
         properties: {
-            token: {
+            accessToken: {
+                type: "string",
+            },
+            refreshToken: {
                 type: "string",
             },
             user: {
                 $ref: "#/components/schemas/User",
+            },
+        },
+    },
+
+    RefreshTokenRequest: {
+        type: "object",
+        required: ["refreshToken"],
+        properties: {
+            refreshToken: {
+                type: "string",
+                example: "refresh_token_here",
+            },
+        },
+    },
+
+    RefreshTokenResponse: {
+        type: "object",
+        properties: {
+            accessToken: {
+                type: "string",
+            },
+            refreshToken: {
+                type: "string",
             },
         },
     },

@@ -32,9 +32,39 @@ const authController = new AuthController();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-
 authRoutes.post("/login", (req, res) => {
     return authController.login(req, res);
+});
+
+/**
+ * @swagger
+ * /auth/refresh:
+ *   post:
+ *     summary: Refresh access token
+ *     tags:
+ *       - Auth
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RefreshTokenRequest'
+ *     responses:
+ *       200:
+ *         description: Token refreshed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/RefreshTokenResponse'
+ *       400:
+ *         description: Invalid or expired refresh token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+authRoutes.post("/refresh", (req, res) => {
+    return authController.refresh(req, res);
 });
 
 export { authRoutes };
