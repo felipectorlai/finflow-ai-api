@@ -31,12 +31,4 @@ export class UserController {
       });
     }
   }
-
-  async findAll(request: Request, response: Response) {
-    const userService = new UserService();
-
-    const users = await userService.findAll();
-
-    return response.json(users);
-  }
 }

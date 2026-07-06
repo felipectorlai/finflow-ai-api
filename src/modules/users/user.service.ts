@@ -120,16 +120,4 @@ export class UserService {
 
     return user;
   }
-
-  async findAll() {
-    const users = await prisma.user.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-
-    return users.map((user) =>
-      this.toResponse(user),
-    );
-  }
 }
