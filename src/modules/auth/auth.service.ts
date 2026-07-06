@@ -168,4 +168,47 @@ export class AuthService {
             refreshToken: newRefreshToken,
         };
     }
+
+    async logout(refreshToken: string) {
+        if (!refreshToken?.trim()) {
+            throw new Error("Refresh token is required");
+        }
+
+        let payload: RefreshTokenPayload;
+
+        try {
+            payload = verify(
+                refreshToken,
+                this.getRefreshTokenSecret(),
+            ) as RefreshTokenPayload;
+        } catch {
+            throw new Error("Invalid refresh token");
+        }
+
+        const storedRefreshToken =
+            await prisma.refreshToken.findUnique({
+                where: {
+                    id: payload.jti,
+                },
+            });
+
+        if (!storedRefreshToken) {
+            throw new Error("Refresh token not found");
+        }
+
+        if (!storedRefreshToken.revokedAt) {
+            await prisma.refreshToken.update({
+                where: {
+                    id: storedRefreshToken.id,
+                },
+                data: {
+                    revokedAt: new Date(),
+                },
+            });
+        }
+
+        return {
+            message: "Logged out successfully",
+        };
+    }
 }

@@ -54,6 +54,27 @@ export const schemas = {
         },
     },
 
+    LogoutRequest: {
+        type: "object",
+        required: ["refreshToken"],
+        properties: {
+            refreshToken: {
+                type: "string",
+                example: "refresh_token_here",
+            },
+        },
+    },
+
+    LogoutResponse: {
+        type: "object",
+        properties: {
+            message: {
+                type: "string",
+                example: "Logged out successfully",
+            },
+        },
+    },
+
     CreateUserRequest: {
         type: "object",
         required: ["name", "email", "password"],
