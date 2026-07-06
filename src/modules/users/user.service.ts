@@ -97,6 +97,30 @@ export class UserService {
     return this.toResponse(user);
   }
 
+  async me(userId: string) {
+    if (!userId) {
+      throw new Error("User ID is required");
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    return user;
+  }
+
   async findAll() {
     const users = await prisma.user.findMany({
       orderBy: {

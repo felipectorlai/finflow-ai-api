@@ -1,15 +1,18 @@
 import { Router } from "express";
 import { UserController } from "./user.controller";
+import { meRoutes } from "./routes/me";
 
 const userRoutes = Router();
 
 const userController = new UserController();
 
+userRoutes.use("/me", meRoutes);
+
 /**
  * @swagger
  * /users:
  *   post:
- *     summary: Create a new user
+ *     summary: Create user
  *     tags:
  *       - Users
  *     requestBody:
@@ -36,6 +39,23 @@ userRoutes.post("/", (req, res) => {
   return userController.create(req, res);
 });
 
+/**
+ * @swagger
+ * /users:
+ *   get:
+ *     summary: List users
+ *     tags:
+ *       - Users
+ *     responses:
+ *       200:
+ *         description: Users returned successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/User'
+ */
 userRoutes.get("/", (req, res) => {
   return userController.findAll(req, res);
 });

@@ -18,6 +18,20 @@ export class UserController {
     }
   }
 
+  async me(request: Request, response: Response) {
+    try {
+      const userService = new UserService();
+
+      const user = await userService.me(request.userId);
+
+      return response.json(user);
+    } catch (error) {
+      return response.status(400).json({
+        message: (error as Error).message,
+      });
+    }
+  }
+
   async findAll(request: Request, response: Response) {
     const userService = new UserService();
 
