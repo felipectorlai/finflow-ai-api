@@ -7,9 +7,9 @@ A ideia do projeto é permitir que o usuário gerencie sua vida financeira de fo
 Exemplos de mensagens futuras:
 
 ```txt
-mercado 120
-salário 3500
-uber 35,50
+mercado 120 description
+salário 3500 description
+uber 35,50 description
 ```
 
 ---
