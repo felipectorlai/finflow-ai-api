@@ -1,7 +1,6 @@
-import { app } from './app';
+import { env } from "./config/env";
+import { app } from "./app";
 
-const PORT = process.env.PORT || 3333;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.listen(env.port, () => {
+  console.log(`Server running on port ${env.port}`);
 });

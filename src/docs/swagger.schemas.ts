@@ -195,6 +195,11 @@ export const schemas = {
             categoryId: {
                 type: "string",
             },
+            date: {
+                type: "string",
+                format: "date-time",
+                description: "When the transaction happened (set by the user)",
+            },
             createdAt: {
                 type: "string",
                 format: "date-time",
@@ -223,6 +228,11 @@ export const schemas = {
                 type: "string",
                 example: "category_uuid",
             },
+            date: {
+                type: "string",
+                example: "2026-12-10",
+                description: "YYYY-MM-DD or ISO 8601 date-time. Defaults to now on create",
+            },
         },
     },
 
@@ -245,6 +255,11 @@ export const schemas = {
             categoryId: {
                 type: "string",
                 example: "category_uuid",
+            },
+            date: {
+                type: "string",
+                example: "2026-12-10",
+                description: "YYYY-MM-DD or ISO 8601 date-time. Defaults to now on create",
             },
         },
     },
@@ -317,6 +332,10 @@ export const schemas = {
                 example: "month",
             },
             startDate: {
+                type: "string",
+                format: "date-time",
+            },
+            endDate: {
                 type: "string",
                 format: "date-time",
             },

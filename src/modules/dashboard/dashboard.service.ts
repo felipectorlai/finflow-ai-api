@@ -1,31 +1,9 @@
 import { TransactionType } from "@prisma/client";
 import { prisma } from "../../database/prisma";
-
-type Period = "week" | "month" | "year";
+import { getPeriodRange, Period } from "../../utils/period";
 type BudgetStatus = "no_budget" | "healthy" | "warning" | "exceeded";
 
 export class DashboardService {
-  private getStartDate(period: Period) {
-    const now = new Date();
-
-    if (period === "week") {
-      const day = now.getDay();
-      const diff = day === 0 ? 6 : day - 1;
-
-      const startDate = new Date(now);
-      startDate.setDate(now.getDate() - diff);
-      startDate.setHours(0, 0, 0, 0);
-
-      return startDate;
-    }
-
-    if (period === "month") {
-      return new Date(now.getFullYear(), now.getMonth(), 1);
-    }
-
-    return new Date(now.getFullYear(), 0, 1);
-  }
-
   private getBudgetStatus(
     budget: number | null,
     percentageUsed: number | null,
@@ -68,15 +46,18 @@ export class DashboardService {
   }
 
   async getSummary(userId: string, period: Period) {
-    const startDate = this.getStartDate(period);
-    const previousStartDate =
-      this.getPreviousStartDate(period);
+    const {
+      start: startDate,
+      end: endDate,
+      previousStart: previousStartDate,
+    } = getPeriodRange(period);
 
     const transactions = await prisma.transaction.findMany({
       where: {
         userId,
-        createdAt: {
+        date: {
           gte: startDate,
+          lt: endDate,
         },
       },
       include: {
@@ -88,7 +69,7 @@ export class DashboardService {
       await prisma.transaction.findMany({
         where: {
           userId,
-          createdAt: {
+          date: {
             gte: previousStartDate,
             lt: startDate,
           },
@@ -212,6 +193,7 @@ export class DashboardService {
     return {
       period,
       startDate,
+      endDate,
       totalIncome,
       totalExpense,
       balance,
@@ -226,32 +208,5 @@ export class DashboardService {
       totalTransactions: transactions.length,
       categories,
     };
-  }
-
-  private getPreviousStartDate(period: Period) {
-    const now = new Date();
-
-    if (period === "week") {
-      const startDate = this.getStartDate("week");
-
-      const previous = new Date(startDate);
-      previous.setDate(previous.getDate() - 7);
-
-      return previous;
-    }
-
-    if (period === "month") {
-      return new Date(
-        now.getFullYear(),
-        now.getMonth() - 1,
-        1,
-      );
-    }
-
-    return new Date(
-      now.getFullYear() - 1,
-      0,
-      1,
-    );
   }
 }

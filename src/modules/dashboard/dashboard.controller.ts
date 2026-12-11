@@ -1,21 +1,15 @@
 import { Request, Response } from "express";
 import { DashboardService } from "./dashboard.service";
 
-type Period = "week" | "month" | "year";
+import { isPeriod } from "../../utils/period";
 
 export class DashboardController {
     async summary(request: Request, response: Response) {
         const userId = request.userId;
 
-        const period = String(
-            request.query.period || "month",
-        ) as Period;
+        const period = String(request.query.period || "month");
 
-        if (
-            period !== "week" &&
-            period !== "month" &&
-            period !== "year"
-        ) {
+        if (!isPeriod(period)) {
             return response.status(400).json({
                 message: "Invalid period. Use week, month or year",
             });
