@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { UserController } from "./user.controller";
 import { meRoutes } from "./routes/me";
+import { env } from "../../config/env";
+import { authRateLimit } from "../../middlewares/rate-limit.middleware";
 
 const userRoutes = Router();
 
@@ -34,8 +36,20 @@ userRoutes.use("/me", meRoutes);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Signup is closed (ALLOW_SIGNUP=false)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
-userRoutes.post("/", (req, res) => {
+userRoutes.post("/", authRateLimit, (req, res) => {
+  if (!env.allowSignup) {
+    return res.status(403).json({
+      message: "Signup is closed",
+    });
+  }
+
   return userController.create(req, res);
 });
 

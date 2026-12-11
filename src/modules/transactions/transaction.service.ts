@@ -1,30 +1,12 @@
 import { TransactionType } from "@prisma/client";
 import { prisma } from "../../database/prisma";
-
-type Period = "week" | "month" | "year";
+import {
+  getPeriodRange,
+  parseTransactionDate,
+  Period,
+} from "../../utils/period";
 
 export class TransactionService {
-  private getStartDate(period: Period) {
-    const now = new Date();
-
-    if (period === "week") {
-      const day = now.getDay();
-      const diff = day === 0 ? 6 : day - 1;
-
-      const startDate = new Date(now);
-      startDate.setDate(now.getDate() - diff);
-      startDate.setHours(0, 0, 0, 0);
-
-      return startDate;
-    }
-
-    if (period === "month") {
-      return new Date(now.getFullYear(), now.getMonth(), 1);
-    }
-
-    return new Date(now.getFullYear(), 0, 1);
-  }
-
   private validateTransactionType(type: TransactionType) {
     if (
       type !== TransactionType.INCOME &&
@@ -40,8 +22,9 @@ export class TransactionService {
     type: TransactionType,
     userId: string,
     categoryId: string,
+    date?: unknown,
   ) {
-    if (amount <= 0) {
+    if (!(Number(amount) > 0)) {
       throw new Error("Amount must be greater than zero");
     }
 
@@ -66,6 +49,7 @@ export class TransactionService {
         type,
         userId,
         categoryId,
+        date: parseTransactionDate(date),
       },
     });
   }
@@ -97,6 +81,7 @@ export class TransactionService {
       description?: string;
       type?: TransactionType;
       categoryId?: string;
+      date?: unknown;
     },
   ) {
     const transaction = await prisma.transaction.findFirst({
@@ -110,7 +95,7 @@ export class TransactionService {
       throw new Error("Transaction not found");
     }
 
-    if (data.amount !== undefined && data.amount <= 0) {
+    if (data.amount !== undefined && !(Number(data.amount) > 0)) {
       throw new Error("Amount must be greater than zero");
     }
 
@@ -137,7 +122,13 @@ export class TransactionService {
       where: {
         id,
       },
-      data,
+      data: {
+        amount: data.amount,
+        description: data.description,
+        type: data.type,
+        categoryId: data.categoryId,
+        date: parseTransactionDate(data.date),
+      },
     });
   }
 
@@ -146,24 +137,25 @@ export class TransactionService {
     period?: Period,
     type?: TransactionType,
   ) {
+    const range = period ? getPeriodRange(period) : undefined;
+
     return prisma.transaction.findMany({
       where: {
         userId,
         ...(type && {
           type,
         }),
-        ...(period && {
-          createdAt: {
-            gte: this.getStartDate(period),
+        ...(range && {
+          date: {
+            gte: range.start,
+            lt: range.end,
           },
         }),
       },
       include: {
         category: true,
       },
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     });
   }
 }

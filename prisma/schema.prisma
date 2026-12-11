@@ -58,9 +58,12 @@ model Transaction {
   type TransactionType @default(EXPENSE)
   userId      String
   categoryId  String
+  date        DateTime @default(now())
   createdAt   DateTime @default(now())
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
 }
 
 model Budget {

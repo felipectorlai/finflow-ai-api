@@ -1,5 +1,9 @@
 import { Router } from "express";
 import { AuthController } from "./auth.controller";
+import {
+    authRateLimit,
+    loginRateLimit,
+} from "../../middlewares/rate-limit.middleware";
 
 const authRoutes = Router();
 
@@ -31,8 +35,14 @@ const authController = new AuthController();
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Too many failed attempts (10 every 15 minutes per IP)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
-authRoutes.post("/login", (req, res) => {
+authRoutes.post("/login", loginRateLimit, (req, res) => {
     return authController.login(req, res);
 });
 
@@ -63,7 +73,7 @@ authRoutes.post("/login", (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-authRoutes.post("/refresh", (req, res) => {
+authRoutes.post("/refresh", authRateLimit, (req, res) => {
     return authController.refresh(req, res);
 });
 
@@ -94,7 +104,7 @@ authRoutes.post("/refresh", (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-authRoutes.post("/logout", (req, res) => {
+authRoutes.post("/logout", authRateLimit, (req, res) => {
     return authController.logout(req, res);
 });
 

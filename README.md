@@ -61,15 +61,22 @@ docker compose up -d
 
 ### Configure environment variables
 
-Create a `.env` file in the project root with the required environment variables.
+Copy `.env.example` to `.env` and fill it in:
 
-Required variables:
-
-```txt
-DATABASE_URL
-JWT_SECRET
-REFRESH_TOKEN_SECRET
+```bash
+cp .env.example .env
 ```
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | yes | | PostgreSQL connection string |
+| `JWT_SECRET` | yes | | Access token secret (32+ characters in production) |
+| `REFRESH_TOKEN_SECRET` | yes | | Refresh token secret (32+ characters in production) |
+| `CORS_ORIGIN` | no | `http://localhost:3000,http://localhost:5173` | Comma-separated front-end URLs allowed by CORS |
+| `ALLOW_SIGNUP` | no | `true` | Set to `false` to close `POST /users` after creating your account |
+| `TZ` | no | server time zone | Time zone for the week/month/year filters, e.g. `America/Sao_Paulo` |
+| `ENABLE_DOCS` | no | on in dev, off in production | Serve Swagger UI at `/api-docs` |
+| `PORT` | no | `3333` | HTTP port |
 
 ### Run database migrations
 
@@ -163,6 +170,8 @@ DELETE /categories/:id
 
 ### Transactions
 
+Each transaction has a `date` (when it happened), set by the user on create or update as `YYYY-MM-DD` or an ISO date-time. It defaults to now. Period filters and the dashboard use `date`, not `createdAt`.
+
 ```txt
 POST /transactions
 GET /transactions
@@ -192,6 +201,19 @@ POST /parser
 ```
 
 Full request and response details are available in the Swagger documentation.
+
+---
+
+## Deploy
+
+Step-by-step guide (Render + Neon, free): [DEPLOY.md](DEPLOY.md).
+
+```bash
+npm run build        # prisma generate + tsc -> dist/
+npm run start:prod   # prisma migrate deploy + node dist/src/server.js
+```
+
+Production hardening: `helmet` security headers, CORS allowlist from `CORS_ORIGIN`, login rate limit (10 failed attempts per IP every 15 minutes), signup switch (`ALLOW_SIGNUP`), `GET /health` for health checks.
 
 ---
 

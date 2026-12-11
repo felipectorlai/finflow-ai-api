@@ -2,7 +2,7 @@ import { TransactionType } from "@prisma/client";
 import { Request, Response } from "express";
 import { TransactionService } from "./transaction.service";
 
-type Period = "week" | "month" | "year";
+import { isPeriod, Period } from "../../utils/period";
 
 export class TransactionController {
   async create(request: Request, response: Response) {
@@ -12,6 +12,7 @@ export class TransactionController {
         description,
         type,
         categoryId,
+        date,
       } = request.body;
 
       const userId = request.userId;
@@ -23,6 +24,7 @@ export class TransactionController {
         type || TransactionType.EXPENSE,
         userId,
         categoryId,
+        date,
       );
 
       return response.status(201).json(transaction);
@@ -63,6 +65,7 @@ export class TransactionController {
         description,
         type,
         categoryId,
+        date,
       } = request.body;
 
       const transactionService = new TransactionService();
@@ -75,6 +78,7 @@ export class TransactionController {
           description,
           type,
           categoryId,
+          date,
         },
       );
 
@@ -95,12 +99,7 @@ export class TransactionController {
       ? String(request.query.type)
       : undefined;
 
-    if (
-      period &&
-      period !== "week" &&
-      period !== "month" &&
-      period !== "year"
-    ) {
+    if (period && !isPeriod(period)) {
       return response.status(400).json({
         message: "Invalid period. Use week, month or year",
       });
