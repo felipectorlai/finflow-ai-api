@@ -55,7 +55,7 @@ categoryRoutes.get("/", (req, res) => {
  * @swagger
  * /categories/{id}:
  *   patch:
- *     summary: Update category name
+ *     summary: Update category (name and/or type)
  *     tags:
  *       - Categories
  *     security:

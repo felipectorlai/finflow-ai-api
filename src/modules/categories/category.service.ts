@@ -1,4 +1,4 @@
-import { CategoryType } from "@prisma/client";
+import { CategoryType, TransactionType } from "@prisma/client";
 import { prisma } from "../../database/prisma";
 
 export class CategoryService {
@@ -74,10 +74,20 @@ export class CategoryService {
   async update(
     id: string,
     userId: string,
-    name: string,
+    data: { name?: string; type?: CategoryType },
   ) {
-    if (!name?.trim()) {
+    const name = data.name === undefined ? undefined : String(data.name).trim();
+
+    if (name !== undefined && !name) {
       throw new Error("Category name is required");
+    }
+
+    if (
+      data.type !== undefined &&
+      data.type !== CategoryType.INCOME &&
+      data.type !== CategoryType.EXPENSE
+    ) {
+      throw new Error("Invalid category type");
     }
 
     const category = await prisma.category.findFirst({
@@ -91,8 +101,8 @@ export class CategoryService {
       throw new Error("Category not found");
     }
 
-    const categoryExists =
-      await prisma.category.findFirst({
+    if (name !== undefined) {
+      const categoryExists = await prisma.category.findFirst({
         where: {
           name,
           userId,
@@ -102,20 +112,42 @@ export class CategoryService {
         },
       });
 
-    if (categoryExists) {
-      throw new Error(
-        "Category already exists",
-      );
+      if (categoryExists) {
+        throw new Error("Category already exists");
+      }
     }
 
-    return prisma.category.update({
-      where: {
-        id,
-      },
-      data: {
-        name,
-      },
-    });
+    const typeChanged =
+      data.type !== undefined && data.type !== category.type;
+
+    // Trocar o tipo leva junto as transações da categoria, para que
+    // categoria e transações continuem com o mesmo tipo.
+    const [updated] = await prisma.$transaction([
+      prisma.category.update({
+        where: {
+          id,
+        },
+        data: {
+          ...(name !== undefined && { name }),
+          ...(typeChanged && { type: data.type }),
+        },
+      }),
+      ...(typeChanged
+        ? [
+            prisma.transaction.updateMany({
+              where: {
+                userId,
+                categoryId: id,
+              },
+              data: {
+                type: data.type as unknown as TransactionType,
+              },
+            }),
+          ]
+        : []),
+    ]);
+
+    return updated;
   }
 
   async findAll(userId: string) {
