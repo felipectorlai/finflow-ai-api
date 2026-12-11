@@ -60,6 +60,7 @@ export class BudgetService {
         userId: string,
         data: {
             amount?: number;
+            categoryId?: string;
         },
     ) {
         const budget = await prisma.budget.findFirst({
@@ -73,15 +74,48 @@ export class BudgetService {
             throw new Error("Budget not found");
         }
 
-        if (data.amount !== undefined && data.amount <= 0) {
+        if (data.amount !== undefined && !(Number(data.amount) > 0)) {
             throw new Error("Amount must be greater than zero");
+        }
+
+        if (
+            data.categoryId !== undefined &&
+            data.categoryId !== budget.categoryId
+        ) {
+            const category = await prisma.category.findFirst({
+                where: {
+                    id: data.categoryId,
+                    userId,
+                },
+            });
+
+            if (!category) {
+                throw new Error("Category not found");
+            }
+
+            const budgetExists = await prisma.budget.findFirst({
+                where: {
+                    userId,
+                    categoryId: data.categoryId,
+                },
+            });
+
+            if (budgetExists) {
+                throw new Error("Budget already exists for this category");
+            }
         }
 
         return prisma.budget.update({
             where: {
                 id,
             },
-            data,
+            data: {
+                ...(data.amount !== undefined && { amount: Number(data.amount) }),
+                ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
+            },
+            include: {
+                category: true,
+            },
         });
     }
 

@@ -161,11 +161,16 @@ export const schemas = {
 
     UpdateCategoryRequest: {
         type: "object",
-        required: ["name"],
+        description: "Send any of the fields. Changing type also changes the type of the category's transactions.",
         properties: {
             name: {
                 type: "string",
                 example: "Supermarket",
+            },
+            type: {
+                type: "string",
+                enum: ["INCOME", "EXPENSE"],
+                example: "EXPENSE",
             },
         },
     },
@@ -266,11 +271,15 @@ export const schemas = {
 
     UpdateBudgetRequest: {
         type: "object",
-        required: ["amount"],
+        description: "Send any of the fields.",
         properties: {
             amount: {
                 type: "number",
                 example: 1200,
+            },
+            categoryId: {
+                type: "string",
+                example: "category_uuid",
             },
         },
     },

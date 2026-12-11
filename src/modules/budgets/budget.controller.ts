@@ -35,7 +35,7 @@ export class BudgetController {
     async update(request: Request, response: Response) {
         try {
             const id = String(request.params.id);
-            const { amount } = request.body;
+            const { amount, categoryId } = request.body;
 
             const budgetService = new BudgetService();
 
@@ -44,6 +44,7 @@ export class BudgetController {
                 request.userId,
                 {
                     amount,
+                    categoryId,
                 },
             );
 

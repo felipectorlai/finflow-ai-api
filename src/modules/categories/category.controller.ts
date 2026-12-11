@@ -49,7 +49,7 @@ export class CategoryController {
         request.params.id,
       );
 
-      const { name } = request.body;
+      const { name, type } = request.body;
 
       const categoryService =
         new CategoryService();
@@ -58,7 +58,7 @@ export class CategoryController {
         await categoryService.update(
           id,
           request.userId,
-          name,
+          { name, type },
         );
 
       return response.json(category);
